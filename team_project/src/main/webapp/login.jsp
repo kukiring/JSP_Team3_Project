@@ -12,8 +12,9 @@
 <head>
 <meta charset="UTF-8">
 <title>로그인</title>
-<!-- 스타일태그 분리 main.css-->
+<!-- 스타일태그 분리 main.css, login.css-->
 <link rel="stylesheet" href="${pageContext.request.contextPath}/stylefile/main.css"> 
+<link rel="stylesheet" href="${pageContext.request.contextPath}/stylefile/login.css"> 
 </head>
 <body>
 
@@ -42,7 +43,9 @@
     <%@ include file="/header.jsp" %>
     <div class="main">
         <div class="login">
-        	<form action = login_process.jsp method = "POST">
+        	<div class="login_form_div">
+        	<p class="login_title"><b>로그인</b></p>
+        	<form class="login_form"action = login_process.jsp method = "POST">
         	<%
 			Object loginFailCount = session.getAttribute("loginFailCount");
 
@@ -50,33 +53,46 @@
 			if(loginFailCount == null || (Integer)loginFailCount < 5)
 			{
 			%>
-			<p>아 이 디 : <input type = "text" name = "id" ></p>
-        	<p>비밀번호 : <input type = "password" name = "passwd" ></p>
-        	<p><input type = "submit" value = "로그인" ></p>	
+			<p class = "input_area">
+				<label for = "input_id">아 이 디 :&nbsp;</label>
+				<input type = "text" id = "input_id" name = "id" placeholder = "아이디를 입력하세요">
+			</p>
+        	<p class = "input_area">
+        	<label for = "input_password">비밀번호 :&nbsp;</label>
+        	<input type = "password" id = "input_password" name = "passwd" placeholder = "비밀번호를 입력하세요">
+        	</p>
+        	<p><input type = "submit" class = "submit_button" value = "로그인" ></p>	
 			<% 	
 				/** 로그인 실패 이력이 존재할 경우 출력*/
 				if((Integer)loginFailCount != null)
 				{
-					out.print("<p>로그인 실패 횟수 " + (Integer)loginFailCount);
-					out.print("<p>5회 실패할 경우 일시적으로 로그인이 차단됩니다. ");
+					out.print("<p>로그인 실패 횟수 : " + (Integer)loginFailCount + "회</p>");
+					out.print("<p>5회 실패할 경우 일시적으로 로그인이 차단됩니다. </p>");
 				}
 			}
 			else
 			{
 			%>
-			<p>아 이 디 : <input type = "text" name = "id" disabled></p>
-        	<p>비밀번호 : <input type = "password" name = "passwd" disabled></p>
-        	<p><input type = "submit" value = "로그인" disabled></p>
+			<p class = "input_area">
+				<label for = "input_id">아 이 디 :&nbsp;</label>
+				<input type = "text" id = "input_id" name = "id" disabled>
+			</p>
+			<p class = "input_area">
+        	<label for = "input_password">비밀번호 :&nbsp;</label>
+        	<input type = "password" id = "input_password" name = "passwd" disabled>
+        	</p>
+        	<p><input type = "submit" class = "submit_button" value = "로그인" disabled></p>	
 			<% 	
 			/** 날짜 데이터를 원하는 형식으로 출력하기 위한 포멧 설정*/
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("YYYY년 MM월 dd일 HH시 mm분");			
 
 			/** 로그인 차단 사유와 언제까지 차단되는지 출력 */
-        	out.print("<p>로그인 실패 5회.");
-        	out.print("<p>" + loginFailTime.format(formatter) + "까지 로그인이 차단됩니다.");
+        	out.print("<p>로그인 실패 5회.</p>");
+        	out.print("<p>" + loginFailTime.format(formatter) + "까지 로그인이 차단됩니다.</p>");
 			}
         	%>
         	</form>
+        	</div>
         </div><!-- /div class="login" -->
     </div><!-- /div class="main" -->
 
