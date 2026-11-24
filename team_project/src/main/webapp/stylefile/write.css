@@ -14,6 +14,7 @@
     .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #333; }
     .form-group input[type="text"], 
     .form-group select, 
+    
     .form-group textarea {
         width: 100%;
         padding: 10px;
@@ -38,7 +39,21 @@
         font-weight: bold;
         cursor: pointer;
     }
+    .btn-reset {
+        width: 100%;
+        padding: 12px;
+        background-color: #F0F0F0;
+        color: #333333;
+        border: none;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+    
     .btn-submit:hover { background-color: #219150; }
+    .btn-reset:hover { background-color: #E2E2E2; }
 	
 	/*지도부분*/
     .map-area { flex: 1; height: 100%; position: relative; }
