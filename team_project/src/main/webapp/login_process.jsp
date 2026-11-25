@@ -29,7 +29,7 @@
 			Connection conn = null;
 			PreparedStatement pstmt = null;
 			ResultSet rs = null;
-			String sql = "SELECT * FROM admin WHERE id = ?";
+			String sql = "SELECT * FROM member WHERE id = ?";
 			
 			/** 로그인 성공 여부를 저장하는 플래그 */
 			boolean logInSuccess = false;
@@ -52,7 +52,7 @@
 					if(passwd.equals(rs.getString("password")))
 					{
 						/** 계정 정보를 변수에 저장 */
-						name = rs.getString("admin_name");
+						name = rs.getString("member_name");
 						role = rs.getString("role");
 						/** 로그인 성공 플래그 true로 변경 */
 						logInSuccess = true;
