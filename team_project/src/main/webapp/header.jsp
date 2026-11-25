@@ -19,20 +19,35 @@
 <header class="header">
     <div class="nav-links">
         <a href="./home_page.jsp">지도 보기</a>
-        <a href="./list.jsp">신고 게시판</a>
+        <a href="./report_board.jsp">신고 게시판</a>
         <a href="./write.jsp">쓰레기 신고하기</a>
+        <%
+	    Object loginName = session.getAttribute("name");
+        Object role = session.getAttribute("role");
+		
+	    if(loginName != null)
+	    {
+	    	if(role.equals("관리자"))
+	    	{
+	    		out.print("<a href='./admin_page.jsp'>관리자 페이지</a>");
+		  	}
+	    	else if(role.equals("관리자"))
+	    	{
+	    		out.print("<a href='./my_page.jsp'>마이페이지</a>");	
+	    	}
+	    }  
+	    %>
     </div>
     <div class="logo">
 	    <div > 해안 쓰레기 실시간 지도, 신고 플랫폼 /  
 	    <%
-	    Object loginName = session.getAttribute("name");
-
-	    if(loginName == null )
+	    if(loginName == null)
 	    {
 	    	out.print("<a href='./login.jsp'>로그인</a>");
 	    }
 	    else
 	    {
+	    	/** String.valueOf() == null이 아닐 경우 .toString()를 호출하고 null일 경우 "null"을 반환함 */
 	    	out.print(String.valueOf(loginName) + "님 환영합니다.  ");
 	    	out.print("[<a href='./logout_process.jsp'>로그아웃]</a>");
 	    }
