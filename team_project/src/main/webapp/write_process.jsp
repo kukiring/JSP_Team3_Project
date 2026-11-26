@@ -5,15 +5,18 @@
 <%@ page import="java.io.File" %>
 <%@ page import="java.sql.*" %>
 <%@ page import="java.util.*" %>
+
 <%@ include file="./config.jsp" %>
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=<%= KAKAO_API_KEY%>"></script>
 
 <%
 
     request.setCharacterEncoding("UTF-8");
-
-    // 사진 파일 저장 코드
-
+	
+	String loginUserId = (String) session.getAttribute("loginUserId");
+	String loginUserName = (String) session.getAttribute("loginUserName");
+	String loginUserRole =  (String) session.getAttribute("role");
+	
     //파일 저장 경로 설정 c드라이버에 파일 생성후 저장. // 
    String uploadPath = "/write_image_uploadfile/";
 
@@ -93,7 +96,8 @@
             return;
         }
         
-        Enumeration<?> files = multi.getFileNames();
+        Enumeration<String> files = multi.getFileNames();
+        
         while (files.hasMoreElements()) {
             String name = (String) files.nextElement();
             // 해당 파일 입력창에 실제로 업로드된 파일이 있을 경우에만 가져옴
@@ -220,9 +224,7 @@
         if (rs != null) rs.close();
     }
 
-	//아직 리스트 부분 구현안되어 있어 주석처리함.
-    //response.sendRedirect(request.getContextPath() + "/report_board.jsp");
+
+    response.sendRedirect("./report_board.jsp");
 		
 %>
-	<p>현재 list.jsp를 작성 안해서 write_process.jsp에서 멈춘게 정상입니다. 오라클에서 select 해보고 데이터 저장되었는지 확인해주세요.
-	<p>report_board.jsp는 구현 안되어있지만 home_page엔 신고 내역이 올라올겁니다.
