@@ -14,33 +14,21 @@
 
 <%	
 	//세션으로 유저 이름 받아옴.
+	
     request.setCharacterEncoding("UTF-8");
-	String loginUserId = (String) session.getAttribute("loginUserId");
-	String loginUserName = (String) session.getAttribute("loginUserName");
+	String loginUserId = (String) session.getAttribute("id");
+	String loginUserName = (String) session.getAttribute("name");
+	
 	String user_name = null;
-	if(loginUserName != null){
-		String sql = "SELECT admin_id, user_name FROM report WHERE user_name = ? AND admin_id = ?";
-
-		try {
-		    Class.forName("oracle.jdbc.driver.OracleDriver");
-
-		    try (Connection conn = DriverManager.getConnection(url, user, pw);
-		         PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-		        pstmt.setString(1, loginUserName);
-		        pstmt.setString(2, loginUserId);
-
-		        try (ResultSet rs = pstmt.executeQuery()) {
-		            if (rs.next()) {
-		                user_name = rs.getString("user_name");
-		            }
-		        }
-		    }
-		} catch (Exception e) {
-		    e.printStackTrace();
-		}
+	
+	if(loginUserId != null){
+		user_name = (String) session.getAttribute("name");
 	}else{
-		user_name = "비회원 유저";
+        out.println("<script>");
+        out.println("alert('로그인이 필요한 서비스입니다.');");
+        out.println("location.href='" + request.getContextPath() + "/login.jsp';");
+        out.println("</script>");
+        return;
 	}
 %>
 
@@ -114,8 +102,7 @@
                     </div>
                     <div class="form-group">
                         <label for="title">제보자이름</label>
-                        <input type="text" id="name" name="name" value = "<%  
-                        if(loginUserName != null){ user_name  %>" readonly<% }else user_name %>" required >
+                        <input type="text" id="name" name="name" value = "<%= user_name  %>" required >
                     </div>
 
                     <div class="form-group">

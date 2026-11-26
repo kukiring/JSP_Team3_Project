@@ -11,11 +11,25 @@
 
 <%
 
+
     request.setCharacterEncoding("UTF-8");
 	
-	String loginUserId = (String) session.getAttribute("loginUserId");
-	String loginUserName = (String) session.getAttribute("loginUserName");
-	String loginUserRole =  (String) session.getAttribute("role");
+	String loginUserId = (String) session.getAttribute("id");
+	String loginUserName = (String) session.getAttribute("name");
+	//String loginUserRole =  (String) session.getAttribute("role");
+	//세션으로 유저 이름 받아옴.
+	
+	String s_user_name = null;
+	
+	if(loginUserName != null){
+		s_user_name = (String) session.getAttribute("name");
+	}else{
+        out.println("<script>");
+        out.println("alert('로그인이 필요한 서비스입니다.');");
+        out.println("location.href='" + request.getContextPath() + "/login.jsp';");
+        out.println("</script>");
+        return;
+	}
 	
     //파일 저장 경로 설정 c드라이버에 파일 생성후 저장. // 
    String uploadPath = "/write_image_uploadfile/";
@@ -70,7 +84,7 @@
         );
 
         //폼 데이터 받아오기 "MultipartRequest"를 통해 텍스트를 가져옴
-        user_name = multi.getParameter("name");
+        //user_name = multi.getParameter("name");
         title = multi.getParameter("title");
         wasteType = multi.getParameter("wasteType");
         latitude = multi.getParameter("latitude");
@@ -80,7 +94,7 @@
         // 필수 데이터 검증 널값이거나 값이 없으면 원래 페이지로 돌아가도록 설정.
         if
         (
-           user_name == null || user_name.trim().isEmpty() ||
+           	//user_name == null || user_name.trim().isEmpty() ||
             title == null || title.trim().isEmpty() ||
             wasteType == null || wasteType.trim().isEmpty() ||
             latitude == null || latitude.trim().isEmpty() ||
@@ -125,7 +139,8 @@
         return;
     }
     
- // 위도, 경도를 double 타입으로 변환
+ // 위도, 경도를 double 타입으로 변환 
+ /*
     double lat = Double.parseDouble(latitude);
     double lon = Double.parseDouble(longitude);
 
@@ -149,11 +164,13 @@
         	admin = 4; // 4사분면 남동 (경상,부산,대구 등)
         }
     }
+    */
 
     //필요시 수정.
     // sql문
 	// DB 저장 처리
-    String report_sql = "INSERT INTO report (user_name, title, waste_type, latitude, longitude, content, admin_no) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    String report_sql = "INSERT INTO report( member_id, title, waste_type, latitude, longitude, content) VALUES (?, ?, ?, ?, ?, ?)";
+    
     String fileSql = "INSERT INTO image_file (report_id, file_name) VALUES (?, ?)";
 
     Connection conn = null;
@@ -170,14 +187,14 @@
         // 리포트 테이블 INSERT (자동 생성된 PK를 가져오기 위해 ID 지정)
         String[] report_primaryk = {"report_id"};
         pstmt_Report = conn.prepareStatement(report_sql, report_primaryk);
-        
-        pstmt_Report.setString(1, user_name);
+
+        pstmt_Report.setString(1, loginUserId);
         pstmt_Report.setString(2, title);
         pstmt_Report.setString(3, wasteType);
         pstmt_Report.setString(4, latitude);
         pstmt_Report.setString(5, longitude);
         pstmt_Report.setString(6, content);
-        pstmt_Report.setInt(7, admin);
+        //pstmt_Report.setInt(7, admin);
         
         pstmt_Report.executeUpdate();
 

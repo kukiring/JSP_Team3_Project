@@ -27,14 +27,13 @@
                 // DB 데이터를 Report 객체로 변환
                 Report report = new Report(
                     rs.getInt("report_id"),
+                    null,
                     rs.getString("title"),
                     null, // 안쓰는 데이터는 null 혹은 0 으로 받음.
-                    null,
                     rs.getString("latitude"),
                     rs.getString("longitude"),
                     rs.getString("status"),
-                    null,
-                    0
+                    null
                 );
                 r_List.add(report);
             }
