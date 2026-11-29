@@ -1,0 +1,89 @@
+@charset "UTF-8";
+ .detail-container {
+        max-width: 860px;
+        margin: 40px auto;
+        background: #fff;
+        padding: 32px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    .detail-header {
+        border-bottom: 2px solid #e5e7eb;
+        padding-bottom: 18px;
+        margin-bottom: 24px;
+    }
+    .detail-header .meta-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .detail-header h2 {
+        margin: 0 0 12px 0;
+        font-size: 22px;
+        color: #111827;
+    }
+    .meta-info {
+        font-size: 14px;
+        color: #6b7280;
+        display: flex;
+        gap: 20px;
+    }
+    .target-report-box {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .target-report-box a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .target-report-box a:hover {
+        text-decoration: underline;
+    }
+    .detail-body {
+        min-height: 150px;
+        line-height: 1.7;
+        color: #374151;
+        font-size: 15px;
+        white-space: pre-wrap;
+        margin-bottom: 28px;
+    }
+    .detail-images {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 28px;
+        align-items: center;
+    }
+    .detail-images img {
+        max-width: 100%;
+        max-height: 500px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+    }
+    .btn-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 20px;
+    }
+    .btn-action {
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .btn-list { background-color: #e5e7eb; color: #374151; }
+    .btn-approve { background-color: #2563eb; color: #fff; }
+    .btn-reject { background-color: #dc2626; color: #fff; margin-left: 8px; }

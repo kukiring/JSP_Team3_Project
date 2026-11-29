@@ -1,0 +1,166 @@
+@charset "UTF-8";
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #f4f7f9;
+    color: #333;
+}
+
+.mypage-container {
+    width: 960px;
+    margin: 40px auto;
+}
+
+/* 상단 프로필 요약 박스 */
+.profile-box {
+    background: #fff;
+    padding: 28px 32px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.profile-info h2 {
+    font-size: 22px;
+    color: #1a2b4c;
+    margin-bottom: 6px;
+}
+
+.profile-info h2 span {
+    font-size: 16px;
+    font-weight: normal;
+    color: #666;
+}
+
+.profile-info p {
+    font-size: 14px;
+    color: #666;
+}
+
+.summary-boxes {
+    display: flex;
+    gap: 15px;
+}
+
+.summary-item {
+    background: #f0f6fa;
+    padding: 14px 24px;
+    border-radius: 8px;
+    text-align: center;
+    min-width: 130px;
+}
+
+.summary-item .label {
+    display: block;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 4px;
+}
+
+.summary-item .count {
+    font-size: 20px;
+    font-weight: bold;
+    color: #0077b6;
+}
+
+/* 게시판 섹션 */
+.board-section {
+    background: #fff;
+    padding: 28px 32px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    margin-bottom: 28px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.section-header h3 {
+    font-size: 18px;
+    color: #1a2b4c;
+}
+
+.btn-small {
+    padding: 7px 14px;
+    background-color: #0077b6;
+    color: #fff;
+    font-size: 13px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+/* 테이블 스타일 */
+.my-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.my-table th {
+    background-color: #f8fafc;
+    color: #444;
+    font-weight: bold;
+    padding: 12px 10px;
+    border-top: 2px solid #1a2b4c;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+.my-table td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #eee;
+    text-align: center;
+}
+
+.my-table tr:hover {
+    background-color: #f9fbfd;
+}
+
+.my-table td.title-col,
+.my-table td.target-col {
+    text-align: left;
+    padding-left: 16px;
+}
+
+.my-table a {
+    color: #222;
+    text-decoration: none;
+}
+
+.my-table a:hover {
+    color: #0077b6;
+    text-decoration: underline;
+}
+
+.target-col a {
+    color: #666;
+    font-size: 13px;
+}
+
+.badge-type {
+    display: inline-block;
+    padding: 3px 8px;
+    background-color: #eef2f6;
+    color: #334155;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.empty-msg {
+    padding: 35px 0 !important;
+    color: #888;
+}
