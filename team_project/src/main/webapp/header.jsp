@@ -32,7 +32,7 @@
 	    	{
 	    		out.print("<a href='./admin_page.jsp'>관리자 페이지</a>");
 		  	}
-	    	else if(headerRole.equals("관리자"))
+	    	else if(headerRole.equals("일반회원"))
 	    	{
 	    		out.print("<a href='./my_page.jsp'>마이페이지</a>");	
 	    	}
