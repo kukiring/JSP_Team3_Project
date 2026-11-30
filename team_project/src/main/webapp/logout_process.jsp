@@ -24,7 +24,7 @@
 		
 	    if(loginName == null)
 	    {
-	    	out.print("<script>alert('이미 로그인 상태입니다.');");
+	    	out.print("<script>alert('로그아웃 상태입니다.');");
 			out.print("location.href = './home_page.jsp';");		
 			out.print("</script>");
 	    }  
