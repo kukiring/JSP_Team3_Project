@@ -18,6 +18,17 @@
 <div class="page">
     <%@ include file="/header.jsp" %>
     <div class="main">
+    <%
+        /** 로그아웃 상태일 경우 튕겨내기 */
+	    Object loginName = session.getAttribute("name");
+		
+	    if(loginName == null)
+	    {
+	    	out.print("<script>alert('이미 로그인 상태입니다.');");
+			out.print("location.href = './home_page.jsp';");		
+			out.print("</script>");
+	    }  
+	%>
 		<%
 			/** 세션에 저장된 로그인 정보 삭제 */
 			session.removeAttribute("name");

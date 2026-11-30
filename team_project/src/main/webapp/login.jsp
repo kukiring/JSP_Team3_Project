@@ -17,7 +17,17 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/stylefile/login.css"> 
 </head>
 <body>
-
+	<%
+        /** 로그인 상태일 경우 튕겨내기 */
+	    Object loginName = session.getAttribute("name");
+		
+	    if(loginName != null)
+	    {
+	    	out.print("<script>alert('이미 로그인 상태입니다.');");
+			out.print("location.href = './home_page.jsp';");		
+			out.print("</script>");
+	    }  
+	%>
 <%
 	/** 마지막 로그인 실패 시간으로부터 10분이 지나면 로그인 실패 기록 삭제*/
 
