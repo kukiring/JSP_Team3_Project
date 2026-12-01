@@ -94,7 +94,7 @@
         	<p><input type = "submit" class = "submit_button" value = "로그인" disabled></p>	
 			<% 	
 			/** 날짜 데이터를 원하는 형식으로 출력하기 위한 포멧 설정*/
-			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("YYYY년 MM월 dd일 HH시 mm분");			
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy년 MM월 dd일 HH시 mm분");			
 
 			/** 로그인 차단 사유와 언제까지 차단되는지 출력 */
         	out.print("<p>로그인 실패 5회.</p>");
