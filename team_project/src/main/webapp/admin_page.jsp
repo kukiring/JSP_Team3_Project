@@ -55,7 +55,7 @@
                 app.setApplicationsNo(rs.getInt("applications_no"));
                 app.setMemberId(rs.getString("member_id"));
                 app.setTitle(rs.getString("title"));
-                app.setReportId(rId);
+                app.setReportId(rs.getInt("report_id"));
                 app.setReportTitle(rs.getString("report_title"));
                 app.setRegDate(rs.getString("reg_date"));
                 app.setReportStatus(rs.getString("status"));
@@ -156,7 +156,6 @@
                             </tr>
                         <% } else { 
                             for (ApplicationDTO app : allApplications) { 
-                                int rId = app.getReportId();
                                 String currentStatus = app.getReportStatus();
                                 boolean isDone = "해결완료".equals(currentStatus) || "청소완료".equals(currentStatus);
                         %>
@@ -164,9 +163,9 @@
                                 <td><%= app.getApplicationsNo() %></td>
                                 <td class="target-col">
                                 	<!-- 누르면 신고글 위치로 이동. -->
-                                    <a href="./report_board.jsp?report_id=<%= rId %>">
-                                        #<%= rId %> <%= app.getReportTitle() %>
-                                    </a>
+									<a href="./report_board.jsp?report_id=<%= app.getReportId() %>">
+									    #<%= app.getReportId() %> <%= app.getReportTitle() %>
+									</a>
                                 </td>
                                 <td class="title-col">
                                     <a href="./clean_detail.jsp?applications_no=<%= app.getApplicationsNo() %>">
