@@ -16,7 +16,6 @@
 	
 	String loginUserId = (String) session.getAttribute("id");
 	String loginUserName = (String) session.getAttribute("name");
-	//String loginUserRole =  (String) session.getAttribute("role");
 	//세션으로 유저 이름 받아옴.
 	
 	String s_user_name = null;
@@ -43,9 +42,8 @@
         uploadDir.mkdirs();
     }
 
-    //해당부분 jsp교재에 파일업로드 부분 참고해 작성 했습니다. 
     //cos.jar 오픈 라이브러리 다운로드해 사용가능.
-    //
+
 
     int maxSize = 100 * 1024 * 1024; // 업로드 최대 용량 10MB
     String encType = "UTF-8";
@@ -94,7 +92,6 @@
         // 필수 데이터 검증 널값이거나 값이 없으면 원래 페이지로 돌아가도록 설정.
         if
         (
-           	//user_name == null || user_name.trim().isEmpty() ||
             title == null || title.trim().isEmpty() ||
             wasteType == null || wasteType.trim().isEmpty() ||
             latitude == null || latitude.trim().isEmpty() ||
@@ -167,7 +164,7 @@
         pstmt_Report.setString(4, latitude);
         pstmt_Report.setString(5, longitude);
         pstmt_Report.setString(6, content);
-        //pstmt_Report.setInt(7, admin);
+       
         
         pstmt_Report.executeUpdate();
 

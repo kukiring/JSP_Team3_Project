@@ -151,7 +151,7 @@
     </div>
 
     <script>
-        // 사진파일 순차 노출 스크립트
+        // 사진파일 input태그 순차 노출 스크립트
         const files = document.querySelectorAll('#fileBox input[type="file"]');
         files.forEach((el, i) => {
             el.onchange = () => {

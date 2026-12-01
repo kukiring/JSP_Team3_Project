@@ -18,13 +18,12 @@
     // 이미지 업로드 경로 설정
     String uploadPath = "/clean_image_uploadfile/";
 
-    // 파라미터 검증
+ 	// 파라미터 검증
     String appNoStr = request.getParameter("applications_no");
     if (appNoStr == null || appNoStr.trim().isEmpty()) {
         out.println("<script>");
         out.println("alert('잘못된 접근입니다. (접수 번호 누락)');");
-        out.println("history.back();");
-        response.sendRedirect("./home_page.jsp");
+        out.println("location.href='./home_page.jsp';");
         out.println("</script>");
         return;
     }
@@ -35,12 +34,10 @@
     } catch (NumberFormatException e) {
         out.println("<script>");
         out.println("alert('유효하지 않은 접수 번호입니다.');");
-        out.println("history.back();");
-        response.sendRedirect("./home_page.jsp");
+        out.println("location.href='./home_page.jsp';");
         out.println("</script>");
         return;
     }
-
     // 조회 데이터를 담을 변수
     String memberId = "";
     String title = "";
@@ -52,7 +49,7 @@
     String reportStatus = "";
     List<String> imageList = new ArrayList<String>();
 
-    boolean exists = false;
+    //boolean exists = false;
 
     Connection conn = null;
     PreparedStatement pstmt = null;
@@ -75,7 +72,7 @@
         rs = pstmt.executeQuery();
 
         if (rs.next()) {
-            exists = true;
+           //exists = true;
             memberId = rs.getString("member_id");
             title = rs.getString("title");
             content = rs.getString("content");
@@ -89,7 +86,7 @@
         pstmt.close();
 
         // 청소 접수 첨부 이미지 목록 조회 (applications_image_file 테이블)
-        if (exists) {
+        if (reportId > 0) {
             String imgSql = "SELECT file_name FROM applications_image_file "
                           + "WHERE applications_no = ? ORDER BY file_id ASC";
             pstmt = conn.prepareStatement(imgSql);
@@ -112,12 +109,11 @@
         if (conn != null) try { conn.close(); } catch (SQLException e) {}
     }
 
-    if (!exists) {
-        out.println("<script>");
-        out.println("alert('존재하지 않거나 이미 반려(삭제)된 접수 내역입니다.');");
-        out.println("history.back();");
-        response.sendRedirect("./home_page.jsp");
-        out.println("</script>");
+    if (reportId == 0) {
+    	out.println("<script>");
+    	out.println("alert('존재하지 않거나 이미 반려(삭제)된 접수 내역입니다.');");
+    	out.println("location.href='./home_page.jsp';");
+    	out.println("</script>");
         return;
     }
 

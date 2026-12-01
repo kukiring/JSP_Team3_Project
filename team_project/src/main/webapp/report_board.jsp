@@ -258,11 +258,8 @@
         <div class="detail-buttons">
             <a class="btn btn-gray" href="report_board.jsp?page=<%= currentPage %>">목록으로</a>
             <a class="btn" href="home_page.jsp">지도에서 전체 보기</a>
-			<a class="btn" href="clean_write.jsp?report_id=<%= detail.getReport_Id() %>">청소 신청(글쓰기)</a>
-                <!-- 관리자 전용 버튼(처리 상태 변경 등)을 만들 때는 위쪽에서 role 주석을 해제하고 아래처럼 사용-->
-               <!--  <% if ("관리자".equals(role)) { %>
-                    <a class="btn" href="admin_status_process.jsp?report_id=<%= detail.getReport_Id() %>">해결완료 처리</a>
-                <% } %> -->
+			<a class="btn" href="clean_write.jsp?report_id=<%= detail.getReport_Id() %>">청소 완료 접수(글쓰기)</a>
+
 
         </div>
     <% } %>

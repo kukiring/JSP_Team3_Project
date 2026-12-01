@@ -23,16 +23,13 @@
              ResultSet rs = pstmt.executeQuery()) {
 
             while (rs.next()) {
-
             	Report report = new Report();
             	report.setReport_Id(rs.getInt("report_id"));
             	report.setTitle(rs.getString("title"));
             	report.setLatitude(rs.getString("latitude"));
             	report.setLongitude(rs.getString("longitude"));
             	report.setStatus(rs.getString("status"));
-                
-                
-                
+
                 r_List.add(report);
             }
         }

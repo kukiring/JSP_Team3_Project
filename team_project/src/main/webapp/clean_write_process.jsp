@@ -141,7 +141,7 @@
             try { conn.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
         }
         
-        // DB 저장 실패 시 업로드된 파일 정리 (선택적 안전장치)
+        // DB 저장 실패 시 업로드된 파일 정리
         for (String savedFileName : savedFileNames) {
             File uploadedFile = new File(uploadPath, savedFileName);
             if (uploadedFile.exists()) uploadedFile.delete();

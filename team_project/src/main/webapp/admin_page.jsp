@@ -211,8 +211,8 @@
                             </tr>
                         <% } else { 
                             for (Report item : allReports) { 
-                                String st = (item.getStatus() != null) ? item.getStatus() : "접수대기";
-                                boolean isDone = "해결완료".equals(st) || "청소완료".equals(st);
+                                String st = (item.getStatus() != null) ? item.getStatus() : "접수됨";
+                                boolean isDone = "해결완료".equals(st);
                         %>
                             <tr>
                                 <td><%= item.getReport_Id() %></td>
