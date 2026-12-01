@@ -24,17 +24,12 @@
 
             while (rs.next()) {
 
-                // DB 데이터를 Report 객체로 변환
-                Report report = new Report(
-                    rs.getInt("report_id"),
-                    null,
-                    rs.getString("title"),
-                    null, // 안쓰는 데이터는 null 혹은 0 으로 받음.
-                    rs.getString("latitude"),
-                    rs.getString("longitude"),
-                    rs.getString("status"),
-                    null
-                );
+            	Report report = new Report();
+            	report.setReport_Id(rs.getInt("report_id"));
+            	report.setTitle(rs.getString("title"));
+            	report.setLatitude(rs.getString("latitude"));
+            	report.setLongitude(rs.getString("longitude"));
+            	report.setStatus(rs.getString("status"));
                 
                 
                 
