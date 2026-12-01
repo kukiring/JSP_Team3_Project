@@ -29,8 +29,6 @@
 
     List<ApplicationDTO> allApplications = new ArrayList<ApplicationDTO>();
     List<Report> allReports = new ArrayList<Report>();
-    
-    Map<Integer, String> reportStatusMap = new HashMap<Integer, String>();
 
     Connection conn = null;
     PreparedStatement pstmt = null;
@@ -57,13 +55,12 @@
                 app.setApplicationsNo(rs.getInt("applications_no"));
                 app.setMemberId(rs.getString("member_id"));
                 app.setTitle(rs.getString("title"));
-                
                 app.setReportId(rId);
                 app.setReportTitle(rs.getString("report_title"));
                 app.setRegDate(rs.getString("reg_date"));
-                    
+                app.setReportStatus(rs.getString("status"));
                 allApplications.add(app);
-                reportStatusMap.put(rId, rs.getString("status"));
+
             
         }
         rs.close();
@@ -160,7 +157,7 @@
                         <% } else { 
                             for (ApplicationDTO app : allApplications) { 
                                 int rId = app.getReportId();
-                                String currentStatus = reportStatusMap.get(rId);
+                                String currentStatus = app.getReportStatus();
                                 boolean isDone = "해결완료".equals(currentStatus) || "청소완료".equals(currentStatus);
                         %>
                             <tr>

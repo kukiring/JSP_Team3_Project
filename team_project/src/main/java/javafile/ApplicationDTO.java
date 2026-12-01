@@ -8,6 +8,7 @@ public class ApplicationDTO {
     private int reportId;
     private String reportTitle; // JOIN으로 가져올 원본 신고글 제목
     private String regDate;
+    private String ReportStatus;
 
     public ApplicationDTO() {}
 
@@ -43,4 +44,7 @@ public class ApplicationDTO {
 
     public String getRegDate() { return regDate; }
     public void setRegDate(String regDate) { this.regDate = regDate; }
+    
+    public String getReportStatus() { return ReportStatus; }
+    public void setReportStatus(String ReportStatus) { this.ReportStatus = ReportStatus; }
 }
