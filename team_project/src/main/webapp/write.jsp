@@ -78,7 +78,7 @@
 		        document.getElementById('content').focus();
 		        return false;
 		    }
-	       }
+	       
 	     return true;
 	     }
      </script>
