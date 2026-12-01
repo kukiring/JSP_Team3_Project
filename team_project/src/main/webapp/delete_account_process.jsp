@@ -74,6 +74,8 @@
         	/** 현재 아이디에 해당하는 회원 데이터 가져오기 */
 			String userID = (String)session.getAttribute("id");
 
+        	/** jDBC 드라이버 로드 */
+	        Class.forName("oracle.jdbc.driver.OracleDriver");
         	
         	/** DB 이용을 위한 준비 */
         	Connection conn = null;

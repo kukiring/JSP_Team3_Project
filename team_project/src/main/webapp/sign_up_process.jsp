@@ -47,7 +47,8 @@
 				role = "일반회원";
 			}
 			
-			
+			/** jDBC 드라이버 로드 */
+	        Class.forName("oracle.jdbc.driver.OracleDriver");
 			
 			/** DB 이용을 위한 준비 */
 			Connection conn = null;

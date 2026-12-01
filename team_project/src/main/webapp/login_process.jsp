@@ -36,6 +36,9 @@
 			String name = null;
 			String role = null;
 			
+			/** jDBC 드라이버 로드 */
+	        Class.forName("oracle.jdbc.driver.OracleDriver");
+			
 			/** DB 이용을 위한 준비 */
 			Connection conn = null;
 			PreparedStatement pstmt = null;
