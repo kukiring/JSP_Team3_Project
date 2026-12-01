@@ -3,11 +3,9 @@
 <%@ page import="java.sql.*" %>
 <%@ page import="java.util.*" %>
 <%@ page import="javafile.Report" %>
-<!-- api키나 오라클 유저 비밀번호 부분 따로 관리 (home_page.jsp와 동일) -->
 <%@ include file="./config.jsp" %>
 
 <%!
-    // HTML 특수문자 변환 (작성자가 입력한 제목/내용이 태그로 실행되는 것을 방지)
     private String esc(String s) {
         if (s == null) return "";
         return s.replace("&", "&amp;")
@@ -17,29 +15,23 @@
                 .replace("'", "&#39;");
     }
 
-    // 처리 상태(접수 / 접수 완료 / 해결완료)에 맞는 CSS 클래스. 띄어쓰기 유무와 상관없이 비교
+    // 처리 상태(접수 대기 / 접수 완료 / 청소준비 중 / 해결완료)에 맞는 CSS 클래스
     private String statusClass(String status) {
         String s = (status == null) ? "" : status.replace(" ", "");
-        if ("해결완료".equals(s)) return "status-done";
-        if ("접수완료".equals(s)) return "status-ing";
-        return "status-wait";
+        if ("해결완료".equals(s)) return "status-done";   // 초록색
+        if ("청소준비중".equals(s)) return "status-ing";  // 파란색
+        if ("접수완료".equals(s)) return "status-apply";  // 연한 하늘색
+        return "status-wait";                             // 접수 대기 : 회색
     }
 %>
 
 <%
     request.setCharacterEncoding("UTF-8");
 
-    // ===================== 1. 로그인 상태 확인 =====================
-    // session.getAttribute("키") : 세션에 저장해 둔 값을 꺼내는 메서드 (반환 타입이 Object라서 형변환 필요)
-    //  - 로그인할 때 세션에 저장하는 정보 : id, name, role
-    //  - 세션에 값이 없으면(로그인 안 함) null, 있으면 저장된 값이 반환됨
+    // 1. 로그인 상태 확인
     String id = (String) session.getAttribute("id");
+    String role = (String) session.getAttribute("role");
 
-    // 아래 정보가 필요해지면 주석(//)을 지우고 사용하세요.
-    // String name = (String) session.getAttribute("name"); // 로그인한 사용자 이름
-     String role = (String) session.getAttribute("role"); // 권한 (예: "관리자")
-
-    // id가 null이면 로그인 전이므로 로그인 페이지로 보내고 이 페이지는 여기서 종료
     if (id == null) {
         out.println("<script>");
         out.println("alert('로그인이 필요한 서비스입니다.');");
@@ -50,10 +42,8 @@
 
     String uploadPath = "/write_image_uploadfile/";
 
-    // ===================== 2. 요청 파라미터 처리 =====================
-    // report_board.jsp?report_id=3  -> 상세보기
-    // report_board.jsp?page=2       -> 목록 (report_id가 없으면 목록)
-    final int PAGE_SIZE = 10;   // 한 페이지에 보여줄 게시글 수
+    // 2. 요청 파라미터 처리
+    final int PAGE_SIZE = 10;
 
     int currentPage = 1;
     try { currentPage = Integer.parseInt(request.getParameter("page")); } catch (Exception e) { currentPage = 1; }
@@ -62,11 +52,11 @@
     int detailId = 0;
     try { detailId = Integer.parseInt(request.getParameter("report_id")); } catch (Exception e) { detailId = 0; }
 
-    // ===================== 3. DB 조회 =====================
+    // 3. DB 조회
     List<Report> boardList = new ArrayList<>();
     List<String> imageList = new ArrayList<>();
     Report detail = null;
-    String detailWasteType = "";   // Report 클래스에 waste_type 필드가 없어서 따로 저장
+    String detailWasteType = "";
     int totalCount = 0;
     int totalPages = 1;
     boolean dbError = false;
@@ -77,7 +67,6 @@
         try (Connection conn = DriverManager.getConnection(url, user, pw)) {
 
             if (detailId > 0) {
-                // ----- [상세보기] 게시글 1개 조회 -----
                 String detailSql = "SELECT report_id, member_id, title, waste_type, latitude, longitude, content, status, "
                                  + "TO_CHAR(reg_date, 'YYYY-MM-DD HH24:MI') AS reg_date "
                                  + "FROM report WHERE report_id = ?";
@@ -86,7 +75,6 @@
                     pstmt.setInt(1, detailId);
                     try (ResultSet rs = pstmt.executeQuery()) {
                         if (rs.next()) {
-                            // Report 생성자 순서 : report_id, member_id, title, content, latitude, longitude, status, reg_date
                             detail = new Report(
                                 rs.getInt("report_id"),
                                 rs.getString("member_id"),
@@ -97,8 +85,6 @@
                                 rs.getString("status"),
                                 rs.getString("reg_date")
                             );
-                            // 현재 Report 생성자가 member_id를 필드에 저장하지 않아서 setter로 한 번 더 넣음
-                            // (Report.java 생성자에 this.member_id = member_id; 를 추가하면 이 줄은 지워도 됨)
                             detail.setMember_Id(rs.getString("member_id"));
                             detailWasteType = rs.getString("waste_type");
                         }
@@ -122,7 +108,6 @@
                 }
 
             } else {
-                // ----- [목록] 전체 개수 -> 총 페이지 수 계산 -----
                 try (PreparedStatement pstmt = conn.prepareStatement("SELECT COUNT(*) FROM report");
                      ResultSet rs = pstmt.executeQuery()) {
                     if (rs.next()) totalCount = rs.getInt(1);
@@ -130,8 +115,6 @@
                 totalPages = Math.max(1, (int) Math.ceil((double) totalCount / PAGE_SIZE));
                 if (currentPage > totalPages) currentPage = totalPages;
 
-                // ----- [목록] 현재 페이지 게시글 조회 (최신글이 위로) -----
-                // OFFSET ? ROWS FETCH NEXT ? ROWS ONLY : Oracle 12c 이상 페이징 문법
                 String listSql = "SELECT report_id, member_id, title, status, "
                                + "TO_CHAR(reg_date, 'YYYY-MM-DD') AS reg_date "
                                + "FROM report ORDER BY report_id DESC "
@@ -142,7 +125,6 @@
                     pstmt.setInt(2, PAGE_SIZE);
                     try (ResultSet rs = pstmt.executeQuery()) {
                         while (rs.next()) {
-                            // 목록에서 쓰지 않는 값은 null 혹은 0 (home_page.jsp와 같은 방식)
                             Report item = new Report(
                                 rs.getInt("report_id"),
                                 rs.getString("member_id"),
@@ -153,7 +135,6 @@
                                 rs.getString("status"),
                                 rs.getString("reg_date")
                             );
-                            // 위 상세보기와 같은 이유로 setter 사용 (Report 생성자가 member_id를 저장하지 않음)
                             item.setMember_Id(rs.getString("member_id"));
                             boardList.add(item);
                         }
@@ -167,15 +148,17 @@
         dbError = true;
     }
 
-    // 상세보기 지도에 표시할 좌표 (DB에는 VARCHAR2로 저장되어 있어서 숫자로 변환)
+    // 상세보기 지도에 표시할 좌표 (공백 제거 후 파싱)
     boolean hasCoord = false;
     double mapLat = 0;
     double mapLng = 0;
-    if (detail != null) {
+    if (detail != null && detail.getLatitude() != null && detail.getLongitude() != null) {
         try {
-            mapLat = Double.parseDouble(detail.getLatitude());
-            mapLng = Double.parseDouble(detail.getLongitude());
-            hasCoord = true;
+            mapLat = Double.parseDouble(detail.getLatitude().trim());
+            mapLng = Double.parseDouble(detail.getLongitude().trim());
+            if (mapLat != 0 && mapLng != 0) {
+                hasCoord = true;
+            }
         } catch (Exception e) {
             hasCoord = false;
         }
@@ -187,11 +170,9 @@
 <meta charset="UTF-8">
 <title>신고 게시판</title>
 <% if (hasCoord) { %>
-<!-- 카카오지도 API (상세보기에서 신고 위치를 보여줄 때만 불러옴) -->
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=<%= KAKAO_API_KEY %>"></script>
 <% } %>
-<!-- 스타일 분리 list.css -->
-<link rel="stylesheet" href="./stylefile/list.css">
+<link rel="stylesheet" href="./stylefile/list.css?v=3">
 </head>
 <body>
 <%@ include file="/header.jsp" %>
@@ -212,7 +193,6 @@
                 <div class="label">작성자</div>
                 <div>
                     <%= esc(detail.getMember_Id()) %>
-                    <%-- 로그인한 id와 작성자 id가 같으면 내가 쓴 글 --%>
                     <% if (id.equals(detail.getMember_Id())) { %><span class="badge-mine">내 글</span><% } %>
                 </div>
                 <div class="label">쓰레기 유형</div>
@@ -237,30 +217,38 @@
                 </div>
             <% } %>
 
-            <%-- 줄바꿈(\n)을 <br>로 바꿔서 출력 --%>
             <div class="detail-content"><%= esc(detail.getContent()).replace("\r\n", "<br>").replace("\n", "<br>") %></div>
         </div>
 
+        <div class="detail-map-title">신고 위치</div>
         <% if (hasCoord) { %>
-            <div class="detail-map-title">신고 위치</div>
-            <div id="detail-map"></div>
+            <div id="detail-map" style="width:100%; height:340px;"></div>
             <script>
-                // 신고된 위도/경도로 지도 중심 이동 + 마커 표시
-                var pos = new kakao.maps.LatLng(<%= mapLat %>, <%= mapLng %>);
-                var map = new kakao.maps.Map(document.getElementById('detail-map'), {
-                    center: pos,
-                    level: 4
+                window.addEventListener('load', function() {
+                    if (typeof kakao === 'undefined' || !kakao.maps) {
+                        document.getElementById('detail-map').innerHTML =
+                            '<div style="padding:20px; text-align:center; color:#888;">카카오 지도를 불러오지 못했습니다. API 키와 도메인 설정을 확인해 주세요.</div>';
+                        return;
+                    }
+                    var pos = new kakao.maps.LatLng(<%= mapLat %>, <%= mapLng %>);
+                    var map = new kakao.maps.Map(document.getElementById('detail-map'), {
+                        center: pos,
+                        level: 4
+                    });
+                    new kakao.maps.Marker({ position: pos, map: map });
                 });
-                new kakao.maps.Marker({ position: pos, map: map });
             </script>
+        <% } else { %>
+            <div style="padding:20px; border:1px solid #ddd; border-radius:4px; text-align:center; color:#888;">
+                등록된 위치 좌표가 올바르지 않아 지도를 표시할 수 없습니다. (위도: <%= esc(detail.getLatitude()) %>, 경도: <%= esc(detail.getLongitude()) %>)
+            </div>
         <% } %>
 
-        <div class="detail-buttons">
+		<div class="detail-buttons">
             <a class="btn btn-gray" href="report_board.jsp?page=<%= currentPage %>">목록으로</a>
             <a class="btn" href="home_page.jsp">지도에서 전체 보기</a>
-			<a class="btn" href="clean_write.jsp?report_id=<%= detail.getReport_Id() %>">청소 완료 접수(글쓰기)</a>
-
-
+            <a class="btn" href="accept_process.jsp?report_id=<%= detail.getReport_Id() %>" onclick="return confirm('이 신고 건을 접수 신청하시겠습니까?');">접수 신청</a>
+            <a class="btn" href="clean_write.jsp?report_id=<%= detail.getReport_Id() %>">청소 완료 접수(글쓰기)</a>
         </div>
     <% } %>
 
@@ -290,7 +278,6 @@
         <% } else if (boardList.isEmpty()) { %>
             <tr><td colspan="5" class="board-empty">접수된 신고 내역이 없습니다.</td></tr>
         <% } else {
-               // 화면에 보이는 번호 (최신글이 가장 큰 번호)
                int rowNo = totalCount - (currentPage - 1) * PAGE_SIZE;
                for (Report r : boardList) { %>
             <tr>
@@ -309,7 +296,6 @@
     </table>
 
     <%
-        // 페이지 번호 계산 (5개씩 묶어서 표시)
         int blockSize = 5;
         int startPage = ((currentPage - 1) / blockSize) * blockSize + 1;
         int endPage = Math.min(startPage + blockSize - 1, totalPages);

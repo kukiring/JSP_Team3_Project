@@ -7,99 +7,71 @@
 <%@ page import="java.util.*" %>
 
 <%@ include file="./config.jsp" %>
-<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=<%= KAKAO_API_KEY%>"></script>
 
 <%
-
-
     request.setCharacterEncoding("UTF-8");
-	
-	String loginUserId = (String) session.getAttribute("id");
-	String loginUserName = (String) session.getAttribute("name");
-	//세션으로 유저 이름 받아옴.
-	
-	String s_user_name = null;
-	
-	if(loginUserName != null){
-		s_user_name = (String) session.getAttribute("name");
-	}else{
+
+    String loginUserId = (String) session.getAttribute("id");
+    String loginUserName = (String) session.getAttribute("name");
+
+    if (loginUserId == null || loginUserName == null) {
         out.println("<script>");
         out.println("alert('로그인이 필요한 서비스입니다.');");
         out.println("location.href='" + request.getContextPath() + "/login.jsp';");
         out.println("</script>");
         return;
-	}
-	
-    //파일 저장 경로 설정 c드라이버에 파일 생성후 저장. // 
-   String uploadPath = application.getRealPath("/write_image_uploadfile");
+    }
 
-    //위 경로로 파일 경로 설정
+    // multipart/form-data 요청인지 확인 (직접 URL 접속 등 예외 방지)
+    String contentType = request.getContentType();
+    if (contentType == null || !contentType.toLowerCase().startsWith("multipart/")) {
+        out.println("<script>");
+        out.println("alert('잘못된 접근입니다. 신고 작성 페이지를 이용해 주세요.');");
+        out.println("location.href='./write.jsp';");
+        out.println("</script>");
+        return;
+    }
+
+    // 파일 저장 경로 설정
+    String uploadPath = application.getRealPath("/write_image_uploadfile");
     File uploadDir = new File(uploadPath);
-
-    //만약 해당 파일이 없을시 파일생성
-    if (!uploadDir.exists())
-    {
+    if (!uploadDir.exists()) {
         uploadDir.mkdirs();
     }
 
-    //cos.jar 오픈 라이브러리 다운로드해 사용가능.
-
-
-    int maxSize = 100 * 1024 * 1024; // 업로드 최대 용량 10MB
+    int maxSize = 100 * 1024 * 1024; // 업로드 최대 용량 100MB
     String encType = "UTF-8";
 
-    // DB 저장을 위해 변수 선언
-    String user_name = null;
     String title = null;
     String wasteType = null;
     String latitude = null;
     String longitude = null;
     String content = null;
-    
-    //파일 담을 리스트
+
     List<String> savedFileNames = new ArrayList<>();
-    
-    try
-    {
-        //MultipartRequest 객체 생성
-        /*
+
+    try {
         MultipartRequest multi = new MultipartRequest(
-            request, 
-            "./write_image_uploadfile/", 
-            10 * 1024 * 1024, 
-            "UTF-8", 
-            new DefaultFileRenamePolicy() // 동일한 이름의 파일이 있으면 뒤에 번호를 붙여 충돌방지
-        );
-        위 코드랑 똑같습니다.*/
-        //사진 저장하는 부분
-        MultipartRequest multi = new MultipartRequest
-        (
             request,
             uploadPath,
             maxSize,
             encType,
-            new DefaultFileRenamePolicy() // 동일한 이름의 파일이 있으면 뒤에 번호를 붙여 충돌 방지
+            new DefaultFileRenamePolicy()
         );
 
-        //폼 데이터 받아오기 "MultipartRequest"를 통해 텍스트를 가져옴
-        //user_name = multi.getParameter("name");
         title = multi.getParameter("title");
         wasteType = multi.getParameter("wasteType");
         latitude = multi.getParameter("latitude");
         longitude = multi.getParameter("longitude");
         content = multi.getParameter("content");
 
-        // 필수 데이터 검증 널값이거나 값이 없으면 원래 페이지로 돌아가도록 설정.
-        if
-        (
-            title == null || title.trim().isEmpty() ||
+        // 필수 데이터 검증
+        if (title == null || title.trim().isEmpty() ||
             wasteType == null || wasteType.trim().isEmpty() ||
             latitude == null || latitude.trim().isEmpty() ||
             longitude == null || longitude.trim().isEmpty() ||
-            content == null || content.trim().isEmpty()
-        )
-        	
-        {
+            content == null || content.trim().isEmpty()) {
+
             out.println("<script>");
             out.println("alert('모든 항목을 입력해주세요.');");
             out.println("location.href='" + request.getContextPath() + "/write.jsp';");
@@ -108,39 +80,26 @@
         }
 
         Enumeration<?> files = multi.getFileNames();
-        
         while (files.hasMoreElements()) {
             String name = (String) files.nextElement();
-            // 해당 파일 입력창에 실제로 업로드된 파일이 있을 경우에만 가져옴
             String savedFileName = multi.getFilesystemName(name);
-            System.out.println(savedFileName);
             if (savedFileName != null) {
                 savedFileNames.add(savedFileName);
             }
         }
 
-
-        //테스트용 코드
-        System.out.println("저장 경로: " + uploadPath);
-        System.out.println("업로드 폴더 존재: " + uploadDir.exists());
-        System.out.println("업로드 폴더 쓰기 가능: " + uploadDir.canWrite());
-
     } catch (Exception e) {
-
         e.printStackTrace();
-
         out.println("<script>");
         out.println("alert('파일 업로드에 실패했습니다.');");
         out.println("location.href='./write.jsp';");
         out.println("</script>");
         return;
     }
-    
-    //필요시 수정.
-    // sql문
-	// DB 저장 처리
-    String report_sql = "INSERT INTO report( member_id, title, waste_type, latitude, longitude, content) VALUES (?, ?, ?, ?, ?, ?)";
-    
+
+    // DB 저장 처리 (초기 상태를 '접수 대기'로 명시)
+    String report_sql = "INSERT INTO report(member_id, title, waste_type, latitude, longitude, content, status) "
+                      + "VALUES (?, ?, ?, ?, ?, ?, '접수 대기')";
     String fileSql = "INSERT INTO image_file (report_id, file_name) VALUES (?, ?)";
 
     Connection conn = null;
@@ -151,10 +110,8 @@
     try {
         Class.forName("oracle.jdbc.driver.OracleDriver");
         conn = DriverManager.getConnection(url, user, pw);
-        
         conn.setAutoCommit(false);
 
-        // 리포트 테이블 INSERT (자동 생성된 PK를 가져오기 위해 ID 지정)
         String[] report_primaryk = {"report_id"};
         pstmt_Report = conn.prepareStatement(report_sql, report_primaryk);
 
@@ -164,54 +121,43 @@
         pstmt_Report.setString(4, latitude);
         pstmt_Report.setString(5, longitude);
         pstmt_Report.setString(6, content);
-       
-        
+
         pstmt_Report.executeUpdate();
 
-        // 방금 생성된 리포트의 primarykey값 가져오기
         int ReportId = -1;
         rs = pstmt_Report.getGeneratedKeys();
         if (rs.next()) {
             ReportId = rs.getInt(1);
-        } 
-        
-        //  업로드된 파일이 있다면 image_file 테이블에 인서트
+        }
+
         if (!savedFileNames.isEmpty() && ReportId != -1) {
             pstmt_File = conn.prepareStatement(fileSql);
-           
             for (String savedFileName : savedFileNames) {
                 pstmt_File.setInt(1, ReportId);
                 pstmt_File.setString(2, savedFileName);
                 pstmt_File.addBatch();
             }
-            
             pstmt_File.executeBatch();
         }
 
-        
-        conn.commit(); // 성공 시 커밋
+        conn.commit();
 
     } catch (Exception e) {
         e.printStackTrace();
         if (conn != null) {
             try { conn.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
         }
-        
         out.println("<script>");
         out.println("alert('DB저장에 실패했습니다.');");
         out.println("location.href='./write.jsp';");
         out.println("</script>");
         return;
-    } 
-    finally 
-    {
-        if (conn != null) conn.close();
-        if (pstmt_Report != null) pstmt_Report.close();
-        if (pstmt_File != null) pstmt_File.close();
-        if (rs != null) rs.close();
+    } finally {
+        if (rs != null) try { rs.close(); } catch (SQLException e) {}
+        if (pstmt_File != null) try { pstmt_File.close(); } catch (SQLException e) {}
+        if (pstmt_Report != null) try { pstmt_Report.close(); } catch (SQLException e) {}
+        if (conn != null) try { conn.close(); } catch (SQLException e) {}
     }
 
-
     response.sendRedirect("./report_board.jsp");
-		
 %>

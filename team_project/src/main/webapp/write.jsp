@@ -94,7 +94,7 @@
             <div class="form-area">
                 <h2>쓰레기 신고 등록</h2>
 				<!-- 사진 입력을 위한 enctype="multipart/form-data" -->
-                <form action="./write_process.jsp" method="post"enctype="multipart/form-data" onsubmit="return validateReportForm();">
+                <form action="./write_process.jsp" method="post" enctype="multipart/form-data" onsubmit="return validateReportForm();">
                 
                     <div class="form-group">
                         <label for="title">신고제목</label>
