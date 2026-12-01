@@ -181,7 +181,7 @@
                     <span style="font-size:13px; color:#64748b; display:block; margin-bottom:4px;">
                         대상 해안 쓰레기 신고 [<%= reportWasteType %>]
                     </span>
-                    <a href="./report_detail.jsp?report_id=<%= reportId %>">
+                    <a href="./report_board.jsp?report_id=<%= reportId %>">
                         #<%= reportId %> <%= reportTitle %> &rarr;
                     </a>
                 </div>
