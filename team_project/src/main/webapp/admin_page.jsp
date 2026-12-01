@@ -132,7 +132,7 @@
             <!-- 상단 관리자 요약 -->
             <div class="profile-box">
                 <div class="profile-info">
-                    <h2><%= loginUserName != null ? loginUserName : "통합" %> 관리자님 <span>(전체 구역 담당)</span></h2>
+                    <h2><%= loginUserName != null ? loginUserName : "통합" %><span>(전체 구역 담당)</span></h2>
                     <p>전국 해안 쓰레기 신고 및 청소 완료 접수 승인 통합 관리 페이지입니다.</p>
                 </div>
                 <div class="summary-boxes">
