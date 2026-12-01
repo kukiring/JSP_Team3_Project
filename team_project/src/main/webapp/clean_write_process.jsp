@@ -104,7 +104,7 @@
         conn = DriverManager.getConnection(url, user, pw);
         conn.setAutoCommit(false); // 트랜잭션 시작
 
-        // 1. applications 테이블 INSERT 후 생성된 PK(applications_no) 가져오기
+        // applications 테이블 INSERT 후 생성된 PK(applications_no) 가져오기
         String[] pkCol = {"applications_no"};
         pstmtApp = conn.prepareStatement(appSql, pkCol);
         pstmtApp.setString(1, loginUserId);
@@ -120,7 +120,7 @@
             applicationsNo = rs.getInt(1);
         } 
         
-        // 2. applications_image_file 테이블에 첨부 파일 일괄 INSERT
+        // applications_image_file 테이블에 첨부 파일 일괄 INSERT
         if (!savedFileNames.isEmpty() && applicationsNo != -1) {
             pstmtFile = conn.prepareStatement(fileSql);
             for (String savedFileName : savedFileNames) {

@@ -50,22 +50,18 @@
         while (rs.next()) {
             // 기존 생성자 순서: (report_id, member_id, title, content, latitude, longitude, status, reg_date)
             // 목록에서 쓰지 않는 content, latitude, longitude는 null로 전달
-            Report report = new Report(
-                rs.getInt("report_id"),
-                rs.getString("member_id"),
-                rs.getString("title"),
-                null,
-                null,
-                null,
-                rs.getString("status"),
-                rs.getString("reg_date")
-            );
+				Report report = new Report();
+				report.setReport_Id(rs.getInt("report_id"));
+				report.setMember_Id(rs.getString("member_id"));
+				report.setTitle(rs.getString("title"));
+				report.setStatus(rs.getString("status"));
+				report.setReg_Date(rs.getString("reg_date"));
             myReports.add(report);
         }
         rs.close();
         pstmt.close();
 
-        // 2. 내가 작성한 청소 완료 접수글 조회
+        // 내가 작성한 청소 완료 접수글 조회
         String appSql = "SELECT a.applications_no, a.title, a.report_id, r.title AS report_title, "
                       + "       TO_CHAR(a.reg_date, 'YYYY-MM-DD') AS reg_date "
                       + "FROM applications a "
@@ -94,6 +90,14 @@
         if (conn != null) try { conn.close(); } catch (SQLException e) {}
     }
 %>
+
+	   <script>
+	    function Delete_Account() {
+	        if (confirm("정말 회원 탈퇴를 진행하시겠습니까?\n탈퇴 후 계정 및 이용 내역 복구가 어려울 수 있습니다.")) {
+	            location.href = "<%= request.getContextPath() %>.jsp";
+	        }
+	    }
+	</script>
 </head>
 <body>
     <div class="page-wrapper">
@@ -118,7 +122,7 @@
                 </div>
             </div>
 
-            <!-- 섹션 1: 내가 작성한 신고글 목록 -->
+            <!-- 내가 작성한 신고글 목록 -->
             <div class="board-section">
                 <div class="section-header">
                     <h3>내가 작성한 신고 내역</h3>
@@ -154,7 +158,7 @@
                                         <%= item.getTitle() %>
                                     </a>
                                 </td>
-                                <td><%= item.getReg_date() %></td>
+                                <td><%= item.getReg_Date() %></td>
                             </tr>
                         <%  } 
                            } %>
@@ -162,7 +166,7 @@
                 </table>
             </div>
 
-            <!-- 섹션 2: 내가 작성한 청소 완료 접수 목록 -->
+            <!-- 내가 작성한 청소 완료 접수 목록 -->
             <div class="board-section">
                 <div class="section-header">
                     <h3>내가 신청한 청소 완료 접수</h3>
@@ -205,7 +209,15 @@
                     </tbody>
                 </table>
             </div>
+            <!-- 회원 탈퇴 영역 -->
+            <div class="withdraw-section" style="margin-top: 24px; text-align: right;">
+                <button type="button" class="btn-small btn-withdraw" onclick="Delete_Account()">
+                    회원 탈퇴
+                </button>
+            </div>
         </div>
     </div>
+
 </body>
+
 </html>

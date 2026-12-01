@@ -35,6 +35,9 @@
                     rs.getString("status"),
                     null
                 );
+                
+                
+                
                 r_List.add(report);
             }
         }

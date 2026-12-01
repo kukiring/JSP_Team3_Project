@@ -52,17 +52,19 @@
 
         while (rs.next()) {
             int rId = rs.getInt("report_id");
-            ApplicationDTO app = new ApplicationDTO(
-                rs.getInt("applications_no"),
-                rs.getString("member_id"),
-                rs.getString("title"),
-                null,
-                rId,
-                rs.getString("report_title"),
-                rs.getString("reg_date")
-            );
-            allApplications.add(app);
-            reportStatusMap.put(rId, rs.getString("status"));
+
+            	ApplicationDTO app = new ApplicationDTO();
+                app.setApplicationsNo(rs.getInt("applications_no"));
+                app.setMemberId(rs.getString("member_id"));
+                app.setTitle(rs.getString("title"));
+                
+                app.setReportId(rId);
+                app.setReportTitle(rs.getString("report_title"));
+                app.setRegDate(rs.getString("reg_date"));
+                    
+                allApplications.add(app);
+                reportStatusMap.put(rId, rs.getString("status"));
+            
         }
         rs.close();
         pstmt.close();
@@ -76,16 +78,14 @@
         rs = pstmt.executeQuery();
 
         while (rs.next()) {
-            Report report = new Report(
-                rs.getInt("report_id"),
-                rs.getString("member_id"),
-                rs.getString("title"),
-                null,
-                rs.getString("latitude"),
-                rs.getString("longitude"),
-                rs.getString("status"),
-                rs.getString("reg_date")
-            );
+            Report report = new Report();
+            report.setReport_Id(rs.getInt("report_id"));
+            report.setMember_Id(rs.getString("member_id"));
+            report.setTitle(rs.getString("title"));
+            report.setLatitude(rs.getString("latitude"));
+            report.setLongitude(rs.getString("longitude"));
+            report.setStatus(rs.getString("status"));
+            report.setReg_Date(rs.getString("reg_date"));
             allReports.add(report);
         }
 
@@ -230,13 +230,18 @@
                                         <%= item.getTitle() %>
                                     </a>
                                 </td>
-                                <td><%= item.getMember_id() %></td>
-                                <td><%= item.getReg_date() %></td>
+                                <td><%= item.getMember_Id() %></td>
+                                <td><%= item.getReg_Date() %></td>
                             </tr>
                         <%  } 
                            } %>
 					</tbody>
                 </table>
+            </div>
+                        <div class="withdraw-section" style="margin-top: 24px; text-align: right;">
+                <button type="button" class="btn-small btn-withdraw" onclick="Delete_Account()">
+                    회원 탈퇴
+                </button>
             </div>
         </div>
     </div>
