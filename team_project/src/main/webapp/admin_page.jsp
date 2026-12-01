@@ -49,7 +49,6 @@
         rs = pstmt.executeQuery();
 
         while (rs.next()) {
-            int rId = rs.getInt("report_id");
 
             	ApplicationDTO app = new ApplicationDTO();
                 app.setApplicationsNo(rs.getInt("applications_no"));
