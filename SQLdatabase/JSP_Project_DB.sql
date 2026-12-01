@@ -38,10 +38,10 @@ CREATE TABLE image_file (
 
 
 
-insert into member (member_no, member_name, id, password, role) values(1,'수도권 담당 관리자','admin11','1234', '관리자');
-insert into member (member_no, member_name, id, password, role) values(2,'강원도 담당 관리자','admin44','1237', '관리자');
-insert into member (member_no, member_name, id, password, role) values(3,'전라도 담당 관리자','admin22','1235', '관리자');
-insert into member (member_no, member_name, id, password, role) values(4,'경상도 담당 관리자','admin33','1236', '관리자');
+insert into member (member_name, id, password, role) values('수도권 담당 관리자','admin11','1234', '관리자');
+insert into member (member_name, id, password, role) values('강원도 담당 관리자','admin44','1237', '관리자');
+insert into member (member_name, id, password, role) values('전라도 담당 관리자','admin22','1235', '관리자');
+insert into member (member_name, id, password, role) values('경상도 담당 관리자','admin33','1236', '관리자');
 
 
 select * from report;
@@ -50,6 +50,7 @@ select * from image_file;
 --delete from report;
 --테이블삭제
 --drop table member;
+--drop table applications;
 --drop table report;
 --drop table image_file;
 
