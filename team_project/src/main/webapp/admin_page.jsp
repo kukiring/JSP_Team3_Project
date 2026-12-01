@@ -104,6 +104,12 @@
             location.href = "./admin_status_process.jsp?report_id=" + reportId;
         }
     }
+    
+
+	    function Delete_Account() {
+	            location.href = "<%= request.getContextPath() %>/delete_account.jsp";
+	    }
+
 </script>
 </head>
 <body>
@@ -161,7 +167,7 @@
                                 <td><%= app.getApplicationsNo() %></td>
                                 <td class="target-col">
                                 	<!-- 누르면 신고글 위치로 이동. -->
-                                    <a href="./report_detail.jsp?report_id=<%= rId %>">
+                                    <a href="./report_board.jsp?report_id=<%= rId %>">
                                         #<%= rId %> <%= app.getReportTitle() %>
                                     </a>
                                 </td>
@@ -172,19 +178,13 @@
                                 </td>
                                 <td><%= app.getMemberId() %></td>
                                 <td><%= app.getRegDate() %></td>
-                                <td>
-                                    <% if (isDone) { %>
-                                        <span class="badge-type" style="background-color:#d1fae5; color:#065f46; font-weight:bold;">
-                                            해결완료
-                                        </span>
-                                    <% } else { %>
-                                        <button type="button" class="btn-small" 
-                                                style="border:none; cursor:pointer;"
-                                                onclick="confirmComplete(<%= rId %>)">
-                                            해결 완료
-                                        </button>
-                                    <% } %>
-                                </td>
+								<td>
+								    <a href="./report_board.jsp?report_id=<%= rId %>" style="text-decoration: none;">
+								        <span class="badge-type" style="<%= isDone ? "background-color:#d1fae5; color:#065f46; font-weight:bold;" : "" %>">
+								            <%= (currentStatus != null) ? currentStatus : "접수" %>
+								        </span>
+								    </a>
+								</td>
                             </tr>
                         <%  } 
                            } %>

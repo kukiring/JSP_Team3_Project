@@ -93,9 +93,9 @@
 
 	   <script>
 	    function Delete_Account() {
-	        if (confirm("정말 회원 탈퇴를 진행하시겠습니까?\n탈퇴 후 계정 및 이용 내역 복구가 어려울 수 있습니다.")) {
-	            location.href = "<%= request.getContextPath() %>.jsp";
-	        }
+	       
+	            location.href = "<%= request.getContextPath() %>/delete_account.jsp";
+	        
 	    }
 	</script>
 </head>
@@ -154,7 +154,7 @@
                                     </span>
                                 </td>
                                 <td class="title-col">
-                                    <a href="./report_detail.jsp?report_id=<%= item.getReport_Id() %>">
+                                    <a href="./report_board.jsp?report_id=<%= item.getReport_Id() %>">
                                         <%= item.getTitle() %>
                                     </a>
                                 </td>
@@ -193,7 +193,7 @@
                             <tr>
                                 <td><%= app.getApplicationsNo() %></td>
                                 <td class="target-col">
-                                    <a href="./report_detail.jsp?report_id=<%= app.getReportId() %>">
+                                    <a href="./report_board.jsp?report_id=<%= app.getReportId() %>">
                                         #<%= app.getReportId() %> <%= (app.getReportTitle() != null) ? app.getReportTitle() : "삭제된 신고글" %>
                                     </a>
                                 </td>

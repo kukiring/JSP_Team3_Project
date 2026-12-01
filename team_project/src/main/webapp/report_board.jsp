@@ -37,7 +37,7 @@
 
     // 아래 정보가 필요해지면 주석(//)을 지우고 사용하세요.
     // String name = (String) session.getAttribute("name"); // 로그인한 사용자 이름
-    // String role = (String) session.getAttribute("role"); // 권한 (예: "관리자")
+     String role = (String) session.getAttribute("role"); // 권한 (예: "관리자")
 
     // id가 null이면 로그인 전이므로 로그인 페이지로 보내고 이 페이지는 여기서 종료
     if (id == null) {
@@ -47,6 +47,8 @@
         out.println("</script>");
         return;
     }
+
+    String uploadPath = "/write_image_uploadfile/";
 
     // ===================== 2. 요청 파라미터 처리 =====================
     // report_board.jsp?report_id=3  -> 상세보기
@@ -62,6 +64,7 @@
 
     // ===================== 3. DB 조회 =====================
     List<Report> boardList = new ArrayList<>();
+    List<String> imageList = new ArrayList<>();
     Report detail = null;
     String detailWasteType = "";   // Report 클래스에 waste_type 필드가 없어서 따로 저장
     int totalCount = 0;
@@ -96,8 +99,24 @@
                             );
                             // 현재 Report 생성자가 member_id를 필드에 저장하지 않아서 setter로 한 번 더 넣음
                             // (Report.java 생성자에 this.member_id = member_id; 를 추가하면 이 줄은 지워도 됨)
-                            detail.setMember_id(rs.getString("member_id"));
+                            detail.setMember_Id(rs.getString("member_id"));
                             detailWasteType = rs.getString("waste_type");
+                        }
+                    }
+                }
+
+                if (detail != null) {
+                    String imgSql = "SELECT file_name FROM image_file "
+                                  + "WHERE report_id = ? ORDER BY file_id ASC";
+                    try (PreparedStatement imgPstmt = conn.prepareStatement(imgSql)) {
+                        imgPstmt.setInt(1, detailId);
+                        try (ResultSet imgRs = imgPstmt.executeQuery()) {
+                            while (imgRs.next()) {
+                                String fileName = imgRs.getString("file_name");
+                                if (fileName != null && !fileName.trim().isEmpty()) {
+                                    imageList.add(fileName);
+                                }
+                            }
                         }
                     }
                 }
@@ -135,7 +154,7 @@
                                 rs.getString("reg_date")
                             );
                             // 위 상세보기와 같은 이유로 setter 사용 (Report 생성자가 member_id를 저장하지 않음)
-                            item.setMember_id(rs.getString("member_id"));
+                            item.setMember_Id(rs.getString("member_id"));
                             boardList.add(item);
                         }
                     }
@@ -172,7 +191,7 @@
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=<%= KAKAO_API_KEY %>"></script>
 <% } %>
 <!-- 스타일 분리 list.css -->
-<link rel="stylesheet" href="${pageContext.request.contextPath}/stylefile/list.css">
+<link rel="stylesheet" href="./stylefile/list.css">
 </head>
 <body>
 <%@ include file="/header.jsp" %>
@@ -192,9 +211,9 @@
             <div class="detail-meta">
                 <div class="label">작성자</div>
                 <div>
-                    <%= esc(detail.getMember_id()) %>
+                    <%= esc(detail.getMember_Id()) %>
                     <%-- 로그인한 id와 작성자 id가 같으면 내가 쓴 글 --%>
-                    <% if (id.equals(detail.getMember_id())) { %><span class="badge-mine">내 글</span><% } %>
+                    <% if (id.equals(detail.getMember_Id())) { %><span class="badge-mine">내 글</span><% } %>
                 </div>
                 <div class="label">쓰레기 유형</div>
                 <div><%= esc(detailWasteType) %></div>
@@ -202,11 +221,21 @@
                 <div class="label">처리 상태</div>
                 <div><span class="<%= statusClass(detail.getStatus()) %>"><%= esc(detail.getStatus()) %></span></div>
                 <div class="label">작성일</div>
-                <div><%= esc(detail.getReg_date()) %></div>
+                <div><%= esc(detail.getReg_Date()) %></div>
 
                 <div class="label">위치 좌표</div>
                 <div class="span3">위도 <%= esc(detail.getLatitude()) %> / 경도 <%= esc(detail.getLongitude()) %></div>
             </div>
+
+            <% if (!imageList.isEmpty()) { %>
+                <div class="detail-images">
+                    <% for (String imgFile : imageList) { 
+                        String cleanFileName = imgFile.startsWith("/") ? imgFile.substring(1) : imgFile;
+                    %>
+                        <img src="<%= request.getContextPath() + uploadPath + cleanFileName %>" alt="신고 현장 사진">
+                    <% } %>
+                </div>
+            <% } %>
 
             <%-- 줄바꿈(\n)을 <br>로 바꿔서 출력 --%>
             <div class="detail-content"><%= esc(detail.getContent()).replace("\r\n", "<br>").replace("\n", "<br>") %></div>
@@ -229,12 +258,12 @@
         <div class="detail-buttons">
             <a class="btn btn-gray" href="report_board.jsp?page=<%= currentPage %>">목록으로</a>
             <a class="btn" href="home_page.jsp">지도에서 전체 보기</a>
-            <%--
-                관리자 전용 버튼(처리 상태 변경 등)을 만들 때는 위쪽에서 role 주석을 해제하고 아래처럼 사용
-                <% if ("관리자".equals(role)) { %>
-                    <a class="btn" href="status_process.jsp?report_id=<%= detail.getReport_Id() %>">해결완료 처리</a>
-                <% } %>
-            --%>
+			<a class="btn" href="clean_write.jsp?report_id=<%= detail.getReport_Id() %>">청소 신청(글쓰기)</a>
+                <!-- 관리자 전용 버튼(처리 상태 변경 등)을 만들 때는 위쪽에서 role 주석을 해제하고 아래처럼 사용-->
+               <!--  <% if ("관리자".equals(role)) { %>
+                    <a class="btn" href="admin_status_process.jsp?report_id=<%= detail.getReport_Id() %>">해결완료 처리</a>
+                <% } %> -->
+
         </div>
     <% } %>
 
@@ -271,11 +300,11 @@
                 <td><%= rowNo-- %></td>
                 <td class="col-title">
                     <a href="report_board.jsp?report_id=<%= r.getReport_Id() %>&page=<%= currentPage %>"><%= esc(r.getTitle()) %></a>
-                    <% if (id.equals(r.getMember_id())) { %><span class="badge-mine">내 글</span><% } %>
+                    <% if (id.equals(r.getMember_Id())) { %><span class="badge-mine">내 글</span><% } %>
                 </td>
-                <td><%= esc(r.getMember_id()) %></td>
+                <td><%= esc(r.getMember_Id()) %></td>
                 <td><span class="<%= statusClass(r.getStatus()) %>"><%= esc(r.getStatus()) %></span></td>
-                <td><%= esc(r.getReg_date()) %></td>
+                <td><%= esc(r.getReg_Date()) %></td>
             </tr>
         <%     }
            } %>

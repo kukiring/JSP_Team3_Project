@@ -1,0 +1,108 @@
+@charset "UTF-8";
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* 게시판 전체 영역 (헤더 아래) */
+    .board-wrap { max-width: 1000px; margin: 0 auto; padding: 24px 20px 40px; }
+
+    /* 상단 제목 + 신고하기 버튼 */
+    .board-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .board-top h2 { color: #2c3e50; }
+    .board-top .sub { margin-top: 4px; font-size: 13px; color: #777; }
+
+    /* 버튼 */
+    .btn {
+        display: inline-block;
+        padding: 9px 16px;
+        background: #27ae60;
+        color: #fff;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    .btn:hover { background: #219150; }
+    .btn-gray { background: #7f8c8d; }
+    .btn-gray:hover { background: #636e72; }
+
+    /* 목록 테이블 */
+    .board-table { width: 100%; border-collapse: collapse; border-top: 2px solid #2c3e50; }
+    .board-table th,
+    .board-table td { padding: 12px 10px; border-bottom: 1px solid #e1e1e1; text-align: center; font-size: 14px; }
+    .board-table th { background: #f4f6f8; color: #2c3e50; }
+    .board-table tbody tr:hover { background: #f9fbfd; }
+    .board-table td.col-title { text-align: left; }
+    .board-table td.col-title a { color: #2c3e50; text-decoration: none; }
+    .board-table td.col-title a:hover { color: #3498db; text-decoration: underline; }
+    .col-no { width: 70px; }
+    .col-writer { width: 120px; }
+    .col-status { width: 90px; }
+    .col-date { width: 110px; }
+
+    /* 상태 표시 색상 (main.css와 동일 계열) : 접수 / 접수 완료 / 해결완료 */
+    .status-wait { color: #2980b9; font-weight: bold; }
+    .status-ing  { color: #e67e22; font-weight: bold; }
+    .status-done { color: #27ae60; font-weight: bold; }
+
+    /* 내가 쓴 글 표시 */
+    .badge-mine {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border: 1px solid #3498db;
+        border-radius: 10px;
+        font-size: 11px;
+        color: #3498db;
+        vertical-align: middle;
+    }
+
+    /* 게시글 없음 / 오류 메시지 */
+    .board-empty { text-align: center; color: #888; padding: 50px 0; }
+
+    /* 페이지 번호 */
+    .pagination { display: flex; justify-content: center; gap: 6px; margin-top: 22px; }
+    .pagination a,
+    .pagination span {
+        min-width: 34px;
+        padding: 7px 10px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #2c3e50;
+        text-decoration: none;
+    }
+    .pagination a:hover { border-color: #3498db; color: #3498db; }
+    .pagination .current { background: #2c3e50; border-color: #2c3e50; color: #fff; font-weight: bold; }
+
+    /* 상세보기 */
+    .detail-box { border-top: 2px solid #2c3e50; }
+    .detail-title { padding: 18px 10px; font-size: 20px; font-weight: bold; color: #2c3e50; border-bottom: 1px solid #e1e1e1; }
+
+    /* 작성자/유형/상태/작성일/좌표를 표 형태로 배치 (라벨 / 값 / 라벨 / 값) */
+    .detail-meta { display: grid; grid-template-columns: 110px 1fr 110px 1fr; border-bottom: 1px solid #e1e1e1; }
+    .detail-meta div { padding: 11px 10px; font-size: 14px; border-bottom: 1px solid #f0f0f0; }
+    .detail-meta .label { background: #f4f6f8; font-weight: bold; color: #2c3e50; }
+    .detail-meta .span3 { grid-column: span 3; }
+
+    .detail-content { padding: 22px 10px; min-height: 120px; font-size: 15px; line-height: 1.7; border-bottom: 1px solid #e1e1e1; }
+
+    .detail-map-title { margin: 22px 0 8px; font-size: 15px; font-weight: bold; color: #2c3e50; }
+    #detail-map { width: 100%; height: 340px; border: 1px solid #ddd; border-radius: 4px; }
+
+    .detail-buttons { display: flex; gap: 8px; margin-top: 22px; }
+    
+.detail-images {
+    display: flex;
+    flex-direction: column; /* 이미지 한 장마다 줄바꿈 (세로 배치) */
+    align-items: flex-start; /* 왼쪽 정렬 (본문 내용과 라인 맞춤) */
+    gap: 16px;               /* 이미지 위아래 간격 */
+    margin: 20px 0;
+}
+
+.detail-images img {
+    max-width: 100%;         /* 화면 너비를 넘지 않도록 자동 조절 */
+    height: auto;            /* 원본 비율 유지 */
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
