@@ -226,7 +226,7 @@
                                     </span>
                                 </td>
                                 <td class="title-col">
-                                    <a href="./report_detail.jsp?report_id=<%= item.getReport_Id() %>">
+                                    <a href="./report_board.jsp?report_id=<%= item.getReport_Id() %>">
                                         <%= item.getTitle() %>
                                     </a>
                                 </td>
