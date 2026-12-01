@@ -11,7 +11,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>로그인</title>
+<title>회원 가입</title>
 <script type="text/javascript">
 	/* 각각의 제약조건을 체크하는 함수 */
 	function check(regExp, e, msg) {

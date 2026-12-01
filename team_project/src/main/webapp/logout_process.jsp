@@ -10,7 +10,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>로그인 중...</title>
+<title>로그아웃 중...</title>
 <!-- 스타일태그 분리 main.css-->
 <link rel="stylesheet" href="${pageContext.request.contextPath}/stylefile/main.css"> 
 </head>
