@@ -12,7 +12,7 @@ public class Report {
     private String longitude; //경도
     private String status; //신고상태 --접수나 해결완료
     private String reg_date; // 작성시간
-    private int admin_no; //담당 관리자
+    //private int admin_no; //담당 관리자
     
     
     

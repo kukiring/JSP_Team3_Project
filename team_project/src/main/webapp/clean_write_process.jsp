@@ -1,3 +1,4 @@
+
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="com.oreilly.servlet.*" %>
 <%@ page import="com.oreilly.servlet.multipart.*" %>
@@ -59,8 +60,9 @@
             out.println("</script>");
             return;
         }
-        
-        // 업로드된 파일명 수집 (uploadFile1 ~ uploadFile5)
+
+      //에뮬레이션 명시적으로 경고 끔. // 어처피 무조건 String 타입만 들어오기 때문에 
+      @SuppressWarnings("unchecked")
         Enumeration<String> files = multi.getFileNames();
         while (files.hasMoreElements()) {
             String name = files.nextElement();

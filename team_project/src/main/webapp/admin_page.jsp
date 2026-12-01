@@ -106,9 +106,9 @@
     }
     
 
-	    function Delete_Account() {
-	            location.href = "<%= request.getContextPath() %>/delete_account.jsp";
-	    }
+	function Delete_Account() {
+		location.href = "<%= request.getContextPath() %>/delete_account.jsp";
+	}
 
 </script>
 </head>
@@ -179,7 +179,7 @@
                                 <td><%= app.getMemberId() %></td>
                                 <td><%= app.getRegDate() %></td>
 								<td>
-								    <a href="./report_board.jsp?report_id=<%= rId %>" style="text-decoration: none;">
+								    <a href="./clean_detail.jsp?applications_no=<%= app.getApplicationsNo() %>" style="text-decoration: none;">
 								        <span class="badge-type" style="<%= isDone ? "background-color:#d1fae5; color:#065f46; font-weight:bold;" : "" %>">
 								            <%= (currentStatus != null) ? currentStatus : "접수" %>
 								        </span>

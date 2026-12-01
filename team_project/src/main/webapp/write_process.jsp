@@ -109,8 +109,8 @@
             out.println("</script>");
             return;
         }
-        
-        Enumeration<String> files = multi.getFileNames();
+
+        Enumeration<?> files = multi.getFileNames();
         
         while (files.hasMoreElements()) {
             String name = (String) files.nextElement();
@@ -139,33 +139,6 @@
         return;
     }
     
- // 위도, 경도를 double 타입으로 변환 
- /*
-    double lat = Double.parseDouble(latitude);
-    double lon = Double.parseDouble(longitude);
-
-    // 대한민국 기준 중심점 (속리산)
-    double centerLat = 36.543276;
-    double centerLon = 127.870740;
-
-    int admin = 1;
-
-    // 4분면 판별
-    if (lat >= centerLat) {
-        if (lon < centerLon) {
-        	admin = 1; // 2사분면 북서 (수도권)
-        } else {
-        	admin= 2; // 1사분면 북동 (강원도)
-        }
-    } else {
-        if (lon < centerLon) {
-        	admin = 3; // 3사분면 남서 (전라,제주 등)
-        } else {
-        	admin = 4; // 4사분면 남동 (경상,부산,대구 등)
-        }
-    }
-    */
-
     //필요시 수정.
     // sql문
 	// DB 저장 처리
