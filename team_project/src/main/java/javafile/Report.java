@@ -19,7 +19,7 @@ public class Report {
 	public int getReport_Id() {
 		return report_id;
 	}
-	public void seReport_Id(int report_id) {
+	public void setReport_Id(int report_id) {
 		this.report_id = report_id;
 	}
 	public String getTitle() {
@@ -29,10 +29,10 @@ public class Report {
 		this.title = title;
 	}
 	
-	public String getMember_id() {
+	public String getMember_Id() {
 		return member_id;
 	}
-	public void setMember_id(String member_id) {
+	public void setMember_Id(String member_id) {
 		this.member_id = member_id;
 	}
 	
@@ -61,10 +61,10 @@ public class Report {
 	public void setStatus(String status) {
 		this.status = status;
 	}
-	public String getReg_date() {
+	public String getReg_Date() {
 		return reg_date;
 	}
-	public void setReg_date(String reg_date) {
+	public void setReg_Date(String reg_date) {
 		this.reg_date = reg_date;
 	}
 	
@@ -86,6 +86,8 @@ public class Report {
 		this.admin_no = admin_no;
 	}
 	*/
+	
+	public Report() {}
 
 	public Report(
 			int report_id, 

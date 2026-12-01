@@ -32,7 +32,7 @@
 	}
 	
     //파일 저장 경로 설정 c드라이버에 파일 생성후 저장. // 
-   String uploadPath = "/write_image_uploadfile/";
+   String uploadPath = application.getRealPath("/write_image_uploadfile");
 
     //위 경로로 파일 경로 설정
     File uploadDir = new File(uploadPath);

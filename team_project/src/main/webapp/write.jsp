@@ -102,7 +102,7 @@
                     </div>
                     <div class="form-group">
                         <label for="title">제보자이름</label>
-                        <input type="text" id="name" name="name" value = "<%= user_name  %>" required >
+                        <input type="text" id="name" name="name" value = "<%= user_name  %>" readonly >
                     </div>
 
                     <div class="form-group">
@@ -177,16 +177,16 @@
         });
     </script>
     <script>
+    
     	//사진 파일 선택부 앞에 선택이 되기 전엔 input태그를 없앰.
 	    const files = document.querySelectorAll('#fileBox input[type="file"]');
 	    files.forEach((el, i) => {
 	        el.onchange = () => {
-	            if (files[i + 1] && el.files.length) files[i + 1].style.display = 'inline';
+	            if (files[i + 1] && el.files.length) 
+	            	files[i + 1].style.display = 'block';
 	        };
 	    });
      </script>
-     
-     
 
 </body>
 </html>

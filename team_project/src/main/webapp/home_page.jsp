@@ -35,6 +35,9 @@
                     rs.getString("status"),
                     null
                 );
+                
+                
+                
                 r_List.add(report);
             }
         }
@@ -86,7 +89,7 @@
                     </h4>
                     <p>
                         상태 :
-                        <% if ("처리 완료".equals(status)) { %>
+                        <% if ("해결완료".equals(status)) { %>
                             <span class="status_green">해결 완료</span>
                         <% } else { %>
                             <span class="status_blue">접수</span>
