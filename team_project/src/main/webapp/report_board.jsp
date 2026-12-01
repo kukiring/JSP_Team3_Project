@@ -16,6 +16,14 @@
                 .replace("\"", "&quot;")
                 .replace("'", "&#39;");
     }
+
+    // 처리 상태(접수 / 접수 완료 / 해결완료)에 맞는 CSS 클래스. 띄어쓰기 유무와 상관없이 비교
+    private String statusClass(String status) {
+        String s = (status == null) ? "" : status.replace(" ", "");
+        if ("해결완료".equals(s)) return "status-done";
+        if ("접수완료".equals(s)) return "status-ing";
+        return "status-wait";
+    }
 %>
 
 <%
@@ -29,7 +37,7 @@
 
     // 아래 정보가 필요해지면 주석(//)을 지우고 사용하세요.
     // String name = (String) session.getAttribute("name"); // 로그인한 사용자 이름
-    // String role = (String) session.getAttribute("role"); // 권한 (예: "ADMIN")
+    // String role = (String) session.getAttribute("role"); // 권한 (예: "관리자")
 
     // id가 null이면 로그인 전이므로 로그인 페이지로 보내고 이 페이지는 여기서 종료
     if (id == null) {
@@ -67,25 +75,28 @@
 
             if (detailId > 0) {
                 // ----- [상세보기] 게시글 1개 조회 -----
-                String detailSql = "SELECT report_id, title, user_name, waste_type, latitude, longitude, content, status, "
-                                 + "TO_CHAR(reg_date, 'YYYY-MM-DD HH24:MI') AS reg_date, admin_no "
+                String detailSql = "SELECT report_id, member_id, title, waste_type, latitude, longitude, content, status, "
+                                 + "TO_CHAR(reg_date, 'YYYY-MM-DD HH24:MI') AS reg_date "
                                  + "FROM report WHERE report_id = ?";
 
                 try (PreparedStatement pstmt = conn.prepareStatement(detailSql)) {
                     pstmt.setInt(1, detailId);
                     try (ResultSet rs = pstmt.executeQuery()) {
                         if (rs.next()) {
+                            // Report 생성자 순서 : report_id, member_id, title, content, latitude, longitude, status, reg_date
                             detail = new Report(
                                 rs.getInt("report_id"),
+                                rs.getString("member_id"),
                                 rs.getString("title"),
-                                rs.getString("user_name"),
                                 rs.getString("content"),
                                 rs.getString("latitude"),
                                 rs.getString("longitude"),
                                 rs.getString("status"),
-                                rs.getString("reg_date"),
-                                rs.getInt("admin_no")
+                                rs.getString("reg_date")
                             );
+                            // 현재 Report 생성자가 member_id를 필드에 저장하지 않아서 setter로 한 번 더 넣음
+                            // (Report.java 생성자에 this.member_id = member_id; 를 추가하면 이 줄은 지워도 됨)
+                            detail.setMember_id(rs.getString("member_id"));
                             detailWasteType = rs.getString("waste_type");
                         }
                     }
@@ -102,7 +113,7 @@
 
                 // ----- [목록] 현재 페이지 게시글 조회 (최신글이 위로) -----
                 // OFFSET ? ROWS FETCH NEXT ? ROWS ONLY : Oracle 12c 이상 페이징 문법
-                String listSql = "SELECT report_id, title, user_name, status, "
+                String listSql = "SELECT report_id, member_id, title, status, "
                                + "TO_CHAR(reg_date, 'YYYY-MM-DD') AS reg_date "
                                + "FROM report ORDER BY report_id DESC "
                                + "OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
@@ -113,17 +124,19 @@
                     try (ResultSet rs = pstmt.executeQuery()) {
                         while (rs.next()) {
                             // 목록에서 쓰지 않는 값은 null 혹은 0 (home_page.jsp와 같은 방식)
-                            boardList.add(new Report(
+                            Report item = new Report(
                                 rs.getInt("report_id"),
+                                rs.getString("member_id"),
                                 rs.getString("title"),
-                                rs.getString("user_name"),
                                 null,
                                 null,
                                 null,
                                 rs.getString("status"),
-                                rs.getString("reg_date"),
-                                0
-                            ));
+                                rs.getString("reg_date")
+                            );
+                            // 위 상세보기와 같은 이유로 setter 사용 (Report 생성자가 member_id를 저장하지 않음)
+                            item.setMember_id(rs.getString("member_id"));
+                            boardList.add(item);
                         }
                     }
                 }
@@ -178,18 +191,16 @@
 
             <div class="detail-meta">
                 <div class="label">작성자</div>
-                <div><%= esc(detail.getUser_Name()) %></div>
+                <div>
+                    <%= esc(detail.getMember_id()) %>
+                    <%-- 로그인한 id와 작성자 id가 같으면 내가 쓴 글 --%>
+                    <% if (id.equals(detail.getMember_id())) { %><span class="badge-mine">내 글</span><% } %>
+                </div>
                 <div class="label">쓰레기 유형</div>
                 <div><%= esc(detailWasteType) %></div>
 
                 <div class="label">처리 상태</div>
-                <div>
-                    <% if ("해결완료".equals(detail.getStatus())) { %>
-                        <span class="status-done">해결완료</span>
-                    <% } else { %>
-                        <span class="status-wait">접수</span>
-                    <% } %>
-                </div>
+                <div><span class="<%= statusClass(detail.getStatus()) %>"><%= esc(detail.getStatus()) %></span></div>
                 <div class="label">작성일</div>
                 <div><%= esc(detail.getReg_date()) %></div>
 
@@ -220,7 +231,7 @@
             <a class="btn" href="home_page.jsp">지도에서 전체 보기</a>
             <%--
                 관리자 전용 버튼(처리 상태 변경 등)을 만들 때는 위쪽에서 role 주석을 해제하고 아래처럼 사용
-                <% if ("ADMIN".equals(role)) { %>
+                <% if ("관리자".equals(role)) { %>
                     <a class="btn" href="status_process.jsp?report_id=<%= detail.getReport_Id() %>">해결완료 처리</a>
                 <% } %>
             --%>
@@ -232,7 +243,7 @@
     <div class="board-top">
         <div>
             <h2>신고 게시판</h2>
-            <p class="sub">로그인 ID : <%= esc(id) %> / 전체 <%= totalCount %>건</p>
+            <p class="sub">전체 <%= totalCount %>건</p>
         </div>
         <a class="btn" href="write.jsp">쓰레기 신고하기</a>
     </div>
@@ -260,15 +271,10 @@
                 <td><%= rowNo-- %></td>
                 <td class="col-title">
                     <a href="report_board.jsp?report_id=<%= r.getReport_Id() %>&page=<%= currentPage %>"><%= esc(r.getTitle()) %></a>
+                    <% if (id.equals(r.getMember_id())) { %><span class="badge-mine">내 글</span><% } %>
                 </td>
-                <td><%= esc(r.getUser_Name()) %></td>
-                <td>
-                    <% if ("해결완료".equals(r.getStatus())) { %>
-                        <span class="status-done">해결완료</span>
-                    <% } else { %>
-                        <span class="status-wait">접수</span>
-                    <% } %>
-                </td>
+                <td><%= esc(r.getMember_id()) %></td>
+                <td><span class="<%= statusClass(r.getStatus()) %>"><%= esc(r.getStatus()) %></span></td>
                 <td><%= esc(r.getReg_date()) %></td>
             </tr>
         <%     }
